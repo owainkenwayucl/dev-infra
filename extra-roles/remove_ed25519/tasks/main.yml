@@ -1,0 +1,15 @@
+- name: Get our userid
+  ansible.builtin.command: whoami
+  become: false
+  register: login_user
+  changed_when: false
+- name: Add ECDSA key
+  ansible.posix.authorized_key:
+    user: "{{ login_user.stdout }}"
+    state: present
+    key: "{{ lookup('ansible.builtin.file', '~/.ssh/id_ecdsa.pub') }}"
+- name: Remove ed25519 key
+  ansible.posix.authorized_key:
+    user: "{{ login_user.stdout }}"
+    state: absent
+    key: "{{ lookup('ansible.builtin.file', '~/.ssh/id_ed25519.pub') }}"
